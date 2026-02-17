@@ -1,0 +1,24 @@
+# Environment
+.env
+
+# Node
+node_modules/
+hivemind-mcp/node_modules/
+hivemind-mcp/dist/
+
+# Data (optional - you may want to track this)
+data/hivemind/*.ndjson
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+.idea/
+.cursor/
+*.swp
+*.swo
+
+# Logs
+*.log

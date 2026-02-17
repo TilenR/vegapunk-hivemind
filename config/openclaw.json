@@ -1,0 +1,87 @@
+{
+  // Vegapunk Hivemind – 6 satellite agents with shared knowledge
+  agents: {
+    defaults: {
+      // Default model for all agents (override per-agent if needed)
+      model: "anthropic/claude-sonnet-4-5",
+      // All agents share the hivemind workspace files via MCP
+    },
+    list: [
+      {
+        id: "shaka",
+        name: "Shaka",
+        default: true,
+        workspace: "~/.openclaw/workspace-shaka",
+      },
+      {
+        id: "lilith",
+        name: "Lilith",
+        workspace: "~/.openclaw/workspace-lilith",
+      },
+      {
+        id: "edison",
+        name: "Edison",
+        workspace: "~/.openclaw/workspace-edison",
+      },
+      {
+        id: "pythagoras",
+        name: "Pythagoras",
+        workspace: "~/.openclaw/workspace-pythagoras",
+      },
+      {
+        id: "atlas",
+        name: "Atlas",
+        workspace: "~/.openclaw/workspace-atlas",
+      },
+      {
+        id: "york",
+        name: "York",
+        workspace: "~/.openclaw/workspace-york",
+      },
+    ],
+  },
+
+  // Route inbound messages to agents
+  // Default: all messages go to "shaka" (the default agent)
+  // Customize bindings to route by channel, peer, or accountId
+  bindings: [
+    // Example: route all Telegram messages to shaka
+    { agentId: "shaka", match: { channel: "telegram" } },
+    // Example: route WhatsApp to lilith
+    // { agentId: "lilith", match: { channel: "whatsapp" } },
+  ],
+
+  // Enable agent-to-agent messaging (optional)
+  tools: {
+    agentToAgent: {
+      enabled: true,
+      allow: ["shaka", "lilith", "edison", "pythagoras", "atlas", "york"],
+    },
+  },
+
+  // MCP servers – the hivemind shared knowledge store
+  mcp: {
+    servers: {
+      hivemind: {
+        command: "node",
+        args: ["/home/node/hivemind-mcp/dist/index.js"],
+        env: {
+          HIVEMIND_DATA_DIR: "/home/node/data/hivemind",
+        },
+      },
+    },
+  },
+
+  // Channels – configure at least one to receive messages
+  // Uncomment and fill in your bot token(s)
+  channels: {
+    telegram: {
+      enabled: false,
+      // botToken: "YOUR_TELEGRAM_BOT_TOKEN",
+      dmPolicy: "pairing",
+    },
+    // whatsapp: {
+    //   dmPolicy: "pairing",
+    // },
+  },
+}

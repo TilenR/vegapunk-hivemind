@@ -1,0 +1,66 @@
+services:
+  openclaw-gateway:
+    image: openclaw:local
+    build:
+      context: https://github.com/openclaw/openclaw.git
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HOME=/home/node
+      - NODE_ENV=production
+      - TERM=xterm-256color
+      - OPENCLAW_GATEWAY_BIND=${OPENCLAW_GATEWAY_BIND:-lan}
+      - OPENCLAW_GATEWAY_PORT=${OPENCLAW_GATEWAY_PORT:-18789}
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN}
+    volumes:
+      # OpenClaw config
+      - ./config:/home/node/.openclaw:rw
+      # Agent workspaces
+      - ./workspaces/shaka:/home/node/.openclaw/workspace-shaka:rw
+      - ./workspaces/lilith:/home/node/.openclaw/workspace-lilith:rw
+      - ./workspaces/edison:/home/node/.openclaw/workspace-edison:rw
+      - ./workspaces/pythagoras:/home/node/.openclaw/workspace-pythagoras:rw
+      - ./workspaces/atlas:/home/node/.openclaw/workspace-atlas:rw
+      - ./workspaces/york:/home/node/.openclaw/workspace-york:rw
+      # Hivemind MCP server code
+      - ./hivemind-mcp:/home/node/hivemind-mcp:ro
+      # Hivemind data directory (NDJSON/JSON files)
+      - ./data/hivemind:/home/node/data/hivemind:rw
+    ports:
+      - "127.0.0.1:${OPENCLAW_GATEWAY_PORT:-18789}:18789"
+    command:
+      [
+        "node",
+        "dist/index.js",
+        "gateway",
+        "--bind",
+        "${OPENCLAW_GATEWAY_BIND:-lan}",
+        "--port",
+        "${OPENCLAW_GATEWAY_PORT:-18789}",
+        "--allow-unconfigured",
+      ]
+
+  openclaw-cli:
+    image: openclaw:local
+    profiles:
+      - cli
+    env_file:
+      - .env
+    environment:
+      - HOME=/home/node
+      - NODE_ENV=production
+      - TERM=xterm-256color
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN}
+    volumes:
+      - ./config:/home/node/.openclaw:rw
+      - ./workspaces/shaka:/home/node/.openclaw/workspace-shaka:rw
+      - ./workspaces/lilith:/home/node/.openclaw/workspace-lilith:rw
+      - ./workspaces/edison:/home/node/.openclaw/workspace-edison:rw
+      - ./workspaces/pythagoras:/home/node/.openclaw/workspace-pythagoras:rw
+      - ./workspaces/atlas:/home/node/.openclaw/workspace-atlas:rw
+      - ./workspaces/york:/home/node/.openclaw/workspace-york:rw
+      - ./hivemind-mcp:/home/node/hivemind-mcp:ro
+      - ./data/hivemind:/home/node/data/hivemind:rw
+    entrypoint: ["node", "dist/index.js"]
